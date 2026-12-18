@@ -1,0 +1,23 @@
+.vscode/
+.DS_Store
+__pycache__/
+.playwright-cli/
+datas/
+dispatch.yaml
+
+# ---- Scabbard ----
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+
+# runtime artifacts / secrets
+runs/
+*.log
+.env
+.env.*
+!.env.example
+secrets/
+configs/*.local.yaml
+configs/*.local.yml
