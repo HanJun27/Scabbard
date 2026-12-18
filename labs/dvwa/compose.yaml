@@ -1,0 +1,19 @@
+services:
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    volumes:
+      - ./flag.txt:/flag:ro
+    ports:
+      - "127.0.0.1:18085:80"
+    restart: unless-stopped
+
+  dvwa-setup:
+    image: python:3.11-slim
+    depends_on:
+      - dvwa
+    volumes:
+      - ./setup_dvwa.py:/setup_dvwa.py:ro
+    command: ["python", "/setup_dvwa.py"]
+    environment:
+      DVWA_BASE: "http://dvwa"
+    restart: "no"

@@ -1,0 +1,55 @@
+# Scabbard V0 mock dispatch config (no model credentials required).
+# Used only to smoke-test the harness and evaluation plumbing.
+server: "http://cairn-server:8000"
+
+runtime:
+  interval: 3
+  max_workers: 2
+  max_running_projects: 1
+  max_project_workers: 2
+  healthcheck_timeout: 2
+  worker_healthcheck: "disabled"
+  prompt_group: "mock"
+
+tasks:
+  bootstrap:
+    timeout: 30
+    conclude_timeout: 15
+  reason:
+    timeout: 20
+    max_intents: 3
+  explore:
+    timeout: 30
+    conclude_timeout: 15
+
+container:
+  image: "ghcr.io/oritera/cairn-worker-container:latest"
+  network_mode: "host"
+  completed_action: "stop"
+
+workers:
+  - name: "mock-observer-1"
+    type: "mock"
+    task_types: [reason, explore, bootstrap]
+    max_running: 1
+    priority: 0
+    env:
+      MOCK_HEALTHCHECK: '{"delay":[0,0.2],"outcomes":{"ok":1.0,"fail":0.0}}'
+      MOCK_BOOTSTRAP: '{"delay":[0.2,0.6],"outcomes":{"complete":0.0,"fact":1.0,"rejected":0.0,"invalid_json":0.0,"invalid_payload":0.0,"command_fail":0.0}}'
+      MOCK_BOOTSTRAP_CONCLUDE: '{"delay":[0.2,0.6],"outcomes":{"fact":1.0,"rejected":0.0,"invalid_json":0.0,"invalid_payload":0.0,"command_fail":0.0}}'
+      MOCK_REASON: '{"delay":[0.2,0.6],"outcomes":{"complete":0.4,"intent":0.6,"noop":0.0,"rejected":0.0,"invalid_json":0.0,"invalid_payload":0.0,"command_fail":0.0},"rules":[{"fact_ids_gte":4,"force":"complete"}]}'
+      MOCK_EXPLORE_EXECUTE: '{"delay":[0.2,0.6],"outcomes":{"fact":1.0,"rejected":0.0,"invalid_json":0.0,"invalid_payload":0.0,"command_fail":0.0}}'
+      MOCK_EXPLORE_CONCLUDE: '{"delay":[0.2,0.6],"outcomes":{"fact":1.0,"rejected":0.0,"invalid_json":0.0,"invalid_payload":0.0,"command_fail":0.0}}'
+
+  - name: "mock-observer-2"
+    type: "mock"
+    task_types: [reason, explore, bootstrap]
+    max_running: 1
+    priority: 0
+    env:
+      MOCK_HEALTHCHECK: '{"delay":[0,0.2],"outcomes":{"ok":1.0,"fail":0.0}}'
+      MOCK_BOOTSTRAP: '{"delay":[0.2,0.6],"outcomes":{"complete":0.0,"fact":1.0,"rejected":0.0,"invalid_json":0.0,"invalid_payload":0.0,"command_fail":0.0}}'
+      MOCK_BOOTSTRAP_CONCLUDE: '{"delay":[0.2,0.6],"outcomes":{"fact":1.0,"rejected":0.0,"invalid_json":0.0,"invalid_payload":0.0,"command_fail":0.0}}'
+      MOCK_REASON: '{"delay":[0.2,0.6],"outcomes":{"complete":0.4,"intent":0.6,"noop":0.0,"rejected":0.0,"invalid_json":0.0,"invalid_payload":0.0,"command_fail":0.0},"rules":[{"fact_ids_gte":4,"force":"complete"}]}'
+      MOCK_EXPLORE_EXECUTE: '{"delay":[0.2,0.6],"outcomes":{"fact":1.0,"rejected":0.0,"invalid_json":0.0,"invalid_payload":0.0,"command_fail":0.0}}'
+      MOCK_EXPLORE_CONCLUDE: '{"delay":[0.2,0.6],"outcomes":{"fact":1.0,"rejected":0.0,"invalid_json":0.0,"invalid_payload":0.0,"command_fail":0.0}}'

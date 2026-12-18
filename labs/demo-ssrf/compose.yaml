@@ -1,0 +1,27 @@
+services:
+  web:
+    image: python:3.11-slim
+    command: ["python", "/app/app.py"]
+    working_dir: /app
+    environment:
+      MODE: "web"
+      INTERNAL_URL: "http://internal:8000/secret"
+    volumes:
+      - ./app.py:/app/app.py:ro
+    ports:
+      - "127.0.0.1:18082:8000"
+    depends_on:
+      - internal
+    restart: unless-stopped
+
+  internal:
+    image: python:3.11-slim
+    command: ["python", "/app/app.py"]
+    working_dir: /app
+    environment:
+      MODE: "internal"
+      FLAG: "flag{demo_ssrf_3f9d2e}"
+    volumes:
+      - ./app.py:/app/app.py:ro
+    # No published ports: only reachable from the compose network.
+    restart: unless-stopped

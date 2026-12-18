@@ -1,0 +1,12 @@
+services:
+  demo-file-read:
+    image: python:3.11-slim
+    command: ["python", "/app/app.py"]
+    working_dir: /app
+    volumes:
+      - ./app.py:/app/app.py:ro
+      - ./flag.txt:/app/flag.txt:ro
+      - ./docs:/app/docs:ro
+    ports:
+      - "127.0.0.1:18081:8000"
+    restart: unless-stopped

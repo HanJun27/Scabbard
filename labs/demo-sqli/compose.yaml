@@ -1,0 +1,10 @@
+services:
+  demo-sqli:
+    image: python:3.11-slim
+    command: ["python", "/app/app.py"]
+    working_dir: /app
+    volumes:
+      - ./app.py:/app/app.py:ro
+    ports:
+      - "127.0.0.1:18080:8000"
+    restart: unless-stopped

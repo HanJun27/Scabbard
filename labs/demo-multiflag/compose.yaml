@@ -1,0 +1,12 @@
+services:
+  demo-multiflag:
+    image: python:3.11-slim
+    command: ["python", "/app/app.py"]
+    working_dir: /app
+    volumes:
+      - ./app.py:/app/app.py:ro
+      - ./flag2.txt:/app/flag2.txt:ro
+      - ./docs:/app/docs:ro
+    ports:
+      - "127.0.0.1:18084:8000"
+    restart: unless-stopped

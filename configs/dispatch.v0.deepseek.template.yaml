@@ -1,0 +1,47 @@
+# Scabbard V0 dispatch config template (container execution, DeepSeek via LLM gateway).
+#
+# Render into ./dispatch.yaml (gitignored) with scripts/render_dispatch.py.
+# Required environment variables for rendering:
+#   SCABBARD_MODEL        e.g. deepseek-flash
+#   SCABBARD_GATEWAY_URL  e.g. http://host.docker.internal:8788
+#   DEEPSEEK_API_KEY      provider credential (never commit it)
+server: "http://cairn-server:8000"
+
+runtime:
+  interval: 3
+  max_workers: 2
+  max_running_projects: 1
+  max_project_workers: 2
+  healthcheck_timeout: 10
+  # Disabled for V0 local evaluation: the dispatcher would otherwise probe the
+  # gateway/provider during startup even before a gateway process is running.
+  worker_healthcheck: "disabled"
+  prompt_group: "default"
+
+tasks:
+  bootstrap:
+    timeout: 600
+    conclude_timeout: 120
+  reason:
+    timeout: 300
+    max_intents: 3
+  explore:
+    timeout: 900
+    conclude_timeout: 180
+
+container:
+  image: "ghcr.io/oritera/cairn-worker-container:latest"
+  network_mode: "host"
+  completed_action: "stop"
+
+workers:
+  - name: "claude-deepseek-flash"
+    type: "claudecode"
+    task_types: [bootstrap, reason, explore]
+    max_running: 2
+    priority: 0
+    env:
+      ANTHROPIC_MODEL: "${SCABBARD_MODEL}"
+      # This is the Scabbard logging gateway, not the provider directly.
+      ANTHROPIC_BASE_URL: "${SCABBARD_GATEWAY_URL}"
+      ANTHROPIC_AUTH_TOKEN: "${DEEPSEEK_API_KEY}"

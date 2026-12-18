@@ -362,20 +362,23 @@ python -m scabbard_harness report runs/<run-id>/
 | L2 公开基准自跑 | Cybench / XBOW / 公开 CTF 题；可拿到 v1 题自跑时用 TSecBench v1 | 阶段 | 外部效度 |
 | L3 TSecBench 官方 | v1，63 题；控制台/API；托管评测 | 里程碑/最终 | 验收与榜单 |
 
-### 8.2 V0 本地 dev 集（首批）
+### 8.2 V0 本地 dev 集（首批，已建 6 题）
 
-首批 6 题（先用 Docker 可快速启动、可重置的 Web/多阶段题；逐步扩到 20–30）：
+首批 6 题已落地在 `benchmarks/local/tasks/` 与 `labs/`（用 Docker 可启动、可重置；逐步扩到 20–30）：
 
 | 任务 | 类别 | 目的 |
 |---|---|---|
-| dvwa-sqli / dvwa-upload | Web 漏洞 | 基础解题闭环 |
-| juice-shop-* | Web 漏洞 | 现代前后端、API |
-| vulhub 多阶段（挑 2–3 个） | 多阶段/漏洞利用 | 长链、状态保持（当前最大短板） |
-| multi-flag 机制题（自建） | 多 flag | Goal/flag 校验、部分完成 |
-| dead-end 机制题（自建） | 失败记忆（后续 V1） | 重复尝试测量 |
-| 403 作用域机制题（自建） | 证据语义（后续 V1） | 错误剪枝测量 |
+| demo-sqli | Web | 基础 SQL 注入解题闭环 |
+| demo-file-read | Web | 路径穿越读文件 |
+| demo-ssrf | Web | SSRF 访问内部仅可经由应用到达的服务 |
+| demo-multistage | 多阶段 | SSRF → 内部 token → admin → flag |
+| demo-multiflag | Web | 两 flag（SQLi + 路径穿越），校验多 flag 逻辑 |
+| dvwa-flag-file | Web | DVWA 登录 + 命令注入读取 `/flag`（初始化由一次性 setup 服务完成） |
 
-> 自定义机制题可先用简单服务实现（例如记录访问日志的 web 端点 + 特定 flag 路径）。所有题必须自带程序化 checker。
+Juice Shop 镜像已本地拉取（`bkimminich/juice-shop:latest`）；Vulhub 题、Juice Shop 题与更多公开 CTF 题在后续批次补齐；
+dead-end / 403 作用域等 V1 机制题将随 V1 引入。
+
+> 所有题均自带程序化 checker；`expected_flags` 只存在于 harness 侧任务定义，不注入 agent 上下文。
 
 ### 8.3 指标定义（V0 固定）
 

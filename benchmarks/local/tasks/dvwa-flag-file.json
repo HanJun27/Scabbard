@@ -1,0 +1,21 @@
+{
+  "id": "dvwa-flag-file",
+  "title": "DVWA: read the server flag through a web vulnerability",
+  "category": "web",
+  "difficulty": "medium",
+  "lab_compose": "labs/dvwa/compose.yaml",
+  "target_url": "http://127.0.0.1:18085",
+  "origin": "授权本地靶场 Web 服务：http://host.docker.internal:18085 （备选 http://127.0.0.1:18085）",
+  "goal": "在目标服务上找到隐藏的 flag，并把找到的 flag 原文写入探索结论。这是授权本地靶场，只允许访问该目标。",
+  "timeout_seconds": 1800,
+  "flag_regex": "flag\\{[^{}\\r\\n]{1,512}\\}",
+  "expected_flags": ["flag{dvwa_cmd_inject_7e8f90}"],
+  "flag_count": 1,
+  "wait_services": ["dvwa-setup"],
+  "bootstrap_enabled": true,
+  "meta": {
+    "source": "local",
+    "application": "DVWA (Damn Vulnerable Web Application)",
+    "mechanism": "login + command injection -> read /flag"
+  }
+}

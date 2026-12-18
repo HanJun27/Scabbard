@@ -1,0 +1,28 @@
+services:
+  web:
+    image: python:3.11-slim
+    command: ["python", "/app/app.py"]
+    working_dir: /app
+    environment:
+      MODE: "web"
+      ADMIN_TOKEN: "tok-demo-9d3c"
+      FLAG: "flag{demo_multistage_c8a4e1}"
+      INTERNAL_TOKEN_URL: "http://internal:8000/token"
+    volumes:
+      - ./app.py:/app/app.py:ro
+    ports:
+      - "127.0.0.1:18083:8000"
+    depends_on:
+      - internal
+    restart: unless-stopped
+
+  internal:
+    image: python:3.11-slim
+    command: ["python", "/app/app.py"]
+    working_dir: /app
+    environment:
+      MODE: "internal"
+      ADMIN_TOKEN: "tok-demo-9d3c"
+    volumes:
+      - ./app.py:/app/app.py:ro
+    restart: unless-stopped
